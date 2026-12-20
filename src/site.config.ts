@@ -5,6 +5,7 @@ export const SITE = {
     'Product-minded software engineer in Wellington — working across UX, architecture, cloud cost, and the business problems behind the code.',
   url: 'https://todddrinkwater.github.io',
   github: 'https://github.com/todddrinkwater',
+  linkedin: 'https://www.linkedin.com/in/todd-drinkwater/',
   email: '',
   /** Weight profile: 'braun' (600) | 'quiet' (500) | 'gallery' (300) */
   weightProfile: 'braun' as 'braun' | 'quiet' | 'gallery',

@@ -120,6 +120,18 @@ a {
   text-underline-offset: 5px;
 }
 
+.nav .icon-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  transition: color 0.14s ease;
+}
+
+.nav .icon-link:hover {
+  color: var(--fg);
+}
+
 .theme-btn {
   border: none;
   background: var(--pill-bg);
