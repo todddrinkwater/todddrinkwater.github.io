@@ -1,0 +1,119 @@
+---
+import { getCollection } from 'astro:content';
+import '@fontsource/ibm-plex-sans/300.css';
+import '@fontsource/ibm-plex-sans/400.css';
+import '@fontsource/ibm-plex-sans/500.css';
+import '@fontsource/ibm-plex-sans/600.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import { SITE } from '../site.config';
+
+interface Props {
+  title?: string;
+  description?: string;
+  compactHeader?: boolean;
+  currentPath?: 'about' | 'notes';
+}
+
+const {
+  title = SITE.title,
+  description = SITE.tagline,
+  compactHeader = false,
+  currentPath = 'about',
+} = Astro.props;
+
+const publishedNotes = await getCollection('notes', ({ data }) => !data.draft);
+const hasNotes = publishedNotes.length > 0;
+---
+
+<!doctype html>
+<html
+  lang="en"
+  data-palette={SITE.lightPalette}
+  data-weight={SITE.weightProfile}
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    {hasNotes && (
+      <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
+    )}
+    <title>{title}</title>
+    <script is:inline>
+      (() => {
+        const saved = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const theme = saved || (prefersDark ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="shell">
+      <header class:list={['masthead', { compact: compactHeader }]}>
+        <div>
+          <a href="/" class="brand">
+            {compactHeader ? (
+              <span class="brand-name">{SITE.name}</span>
+            ) : (
+              <h1 class="brand-name">{SITE.name}</h1>
+            )}
+            <span class="accent-dot" aria-hidden="true"></span>
+          </a>
+          {!compactHeader && <p class="tagline">{SITE.tagline}</p>}
+        </div>
+
+        <nav class="nav" aria-label="Primary">
+          {hasNotes && (
+            <>
+              <a href="/" class:list={{ active: currentPath === 'about' }}>About</a>
+              <a href="/notes/" class:list={{ active: currentPath === 'notes' }}>Notes</a>
+            </>
+          )}
+          <a href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+          <button type="button" class="theme-btn" id="themeToggle" aria-label="Toggle color theme">
+            Theme
+          </button>
+        </nav>
+      </header>
+
+      <main>
+        <slot />
+      </main>
+
+      <footer class="site-footer">
+        <span>© {new Date().getFullYear()} {SITE.name}</span>
+        <span>
+          {hasNotes ? (
+            <>
+              <a href="/rss.xml">RSS</a> · Wellington, NZ
+            </>
+          ) : (
+            'Wellington, NZ'
+          )}
+        </span>
+      </footer>
+    </div>
+
+    <script is:inline>
+      (() => {
+        const btn = document.getElementById('themeToggle');
+        if (!btn) return;
+        const sync = () => {
+          const isDark = document.documentElement.dataset.theme === 'dark';
+          btn.textContent = isDark ? 'Light' : 'Dark';
+        };
+        sync();
+        btn.addEventListener('click', () => {
+          const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+          document.documentElement.dataset.theme = next;
+          localStorage.setItem('theme', next);
+          sync();
+        });
+      })();
+    </script>
+  </body>
+</html>

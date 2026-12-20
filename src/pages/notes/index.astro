@@ -1,0 +1,136 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../site.config';
+
+const allNotes = (await getCollection('notes', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+
+const extraTags = Array.from(
+  new Set(allNotes.flatMap((n) => n.data.tags))
+).filter((tag) => !(SITE.categories as readonly string[]).includes(tag));
+
+const categories = [...SITE.categories, ...extraTags];
+
+const tagCounts = new Map<string, number>();
+for (const cat of categories) {
+  tagCounts.set(
+    cat,
+    allNotes.filter((n) => n.data.tags.includes(cat)).length
+  );
+}
+
+const formatDate = (date: Date) => date.toISOString().slice(0, 10);
+---
+
+<BaseLayout
+  title={`Notes — ${SITE.name}`}
+  description={`Notes on architecture, coding, design, marketing, and product by ${SITE.name}.`}
+  currentPath="notes"
+>
+  <section aria-labelledby="notes-heading">
+    <div class="section-bar">
+      <h2 id="notes-heading" class="eyebrow">Notes</h2>
+      {allNotes.length > 0 && (
+        <span class="count-meta" id="notesCount">
+          {allNotes.length} {allNotes.length === 1 ? 'entry' : 'entries'}
+        </span>
+      )}
+    </div>
+
+    {allNotes.length === 0 ? (
+      <p class="empty-state">
+        Notes on architecture, coding, design, marketing, and product — first entry coming soon.
+      </p>
+    ) : (
+      <>
+        <div class="filter-pills" role="group" aria-label="Filter notes by topic" id="filterPills">
+          <button type="button" class="soft-pill" data-filter="All" aria-pressed="true">
+            <span>All</span>
+            <span class="pill-count">{allNotes.length}</span>
+          </button>
+          {categories.map((cat) => (
+            <button type="button" class="soft-pill" data-filter={cat} aria-pressed="false">
+              <span>{cat}</span>
+              <span class="pill-count">{tagCounts.get(cat) ?? 0}</span>
+            </button>
+          ))}
+        </div>
+
+        <ul class="notes-list" id="notesList">
+          {allNotes.map((note) => (
+            <li data-tags={note.data.tags.join(',')}>
+              <a href={`/notes/${note.id}/`} class="note-link">
+                <time class="note-date" datetime={formatDate(note.data.date)}>
+                  {formatDate(note.data.date)}
+                </time>
+                <span class="note-title">{note.data.title}</span>
+                <span class="note-tags">
+                  {note.data.tags.map((tag) => (
+                    <span class="tag-chip">{tag}</span>
+                  ))}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <p class="empty-state" id="emptyState" hidden>
+          No notes filed under this topic yet.
+        </p>
+
+        <script is:inline>
+          (() => {
+            const pills = Array.from(document.querySelectorAll('#filterPills [data-filter]'));
+            const rows = Array.from(document.querySelectorAll('#notesList li[data-tags]'));
+            const countEl = document.getElementById('notesCount');
+            const emptyEl = document.getElementById('emptyState');
+
+            function setFilter(tag, updateUrl = true) {
+              const valid = pills.some((p) => p.dataset.filter === tag) ? tag : 'All';
+
+              pills.forEach((pill) => {
+                pill.setAttribute('aria-pressed', String(pill.dataset.filter === valid));
+              });
+
+              let visible = 0;
+              rows.forEach((row) => {
+                const tags = (row.dataset.tags || '').split(',');
+                const match = valid === 'All' || tags.includes(valid);
+                row.hidden = !match;
+                if (match) visible++;
+              });
+
+              if (countEl) {
+                countEl.textContent = `${visible} ${visible === 1 ? 'entry' : 'entries'}`;
+              }
+              if (emptyEl) {
+                emptyEl.hidden = visible > 0;
+              }
+
+              if (updateUrl) {
+                const url = new URL(window.location.href);
+                if (valid === 'All') {
+                  url.searchParams.delete('tag');
+                } else {
+                  url.searchParams.set('tag', valid);
+                }
+                window.history.replaceState({}, '', url);
+              }
+            }
+
+            pills.forEach((pill) => {
+              pill.addEventListener('click', () => setFilter(pill.dataset.filter || 'All'));
+            });
+
+            const initialTag = new URLSearchParams(window.location.search).get('tag');
+            if (initialTag) {
+              setFilter(initialTag, false);
+            }
+          })();
+        </script>
+      </>
+    )}
+  </section>
+</BaseLayout>

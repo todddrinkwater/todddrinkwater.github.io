@@ -1,0 +1,79 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../site.config';
+
+export async function getStaticPaths() {
+  const notes = (await getCollection('notes', ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.date.getTime() - a.data.date.getTime()
+  );
+
+  return notes.map((note, index) => ({
+    params: { slug: note.id },
+    props: {
+      note,
+      prevNote: notes[index + 1] ?? null,
+      nextNote: notes[index - 1] ?? null,
+    },
+  }));
+}
+
+const { note, prevNote, nextNote } = Astro.props;
+const { Content } = await render(note);
+
+const formatDate = (date: Date) => date.toISOString().slice(0, 10);
+const words = (note.body ?? '').trim().split(/\s+/).filter(Boolean).length;
+const readingMinutes = Math.max(1, Math.round(words / 220));
+---
+
+<BaseLayout
+  title={`${note.data.title} — ${SITE.name}`}
+  description={note.data.summary}
+  compactHeader={true}
+  currentPath="notes"
+>
+  <a href="/notes/" class="back-link">← All notes</a>
+
+  <article>
+    <header class="post-header">
+      <div class="post-meta-row">
+        <time datetime={formatDate(note.data.date)}>{formatDate(note.data.date)}</time>
+        <span aria-hidden="true">·</span>
+        <span>{readingMinutes} min read</span>
+        <span aria-hidden="true">·</span>
+        <span class="note-tags" style="justify-content: flex-start;">
+          {note.data.tags.map((tag) => (
+            <a href={`/notes/?tag=${encodeURIComponent(tag)}`} class="tag-chip">{tag}</a>
+          ))}
+        </span>
+      </div>
+      <h1 class="post-title">{note.data.title}</h1>
+      <p class="post-summary">{note.data.summary}</p>
+    </header>
+
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+
+  {(prevNote || nextNote) && (
+    <nav class="post-nav" aria-label="Adjacent notes">
+      <div class="post-nav-item">
+        {prevNote && (
+          <a href={`/notes/${prevNote.id}/`}>
+            <span class="post-nav-label">← Earlier</span>
+            <span class="post-nav-title">{prevNote.data.title}</span>
+          </a>
+        )}
+      </div>
+      <div class="post-nav-item next">
+        {nextNote && (
+          <a href={`/notes/${nextNote.id}/`}>
+            <span class="post-nav-label">Newer →</span>
+            <span class="post-nav-title">{nextNote.data.title}</span>
+          </a>
+        )}
+      </div>
+    </nav>
+  )}
+</BaseLayout>

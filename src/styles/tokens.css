@@ -1,0 +1,105 @@
+/* ==========================================================================
+   IBM Plex Design System Tokens
+   Typography: IBM Plex Sans (display, headers, body) + IBM Plex Mono (code, meta)
+   Pills: Soft fill (muted surface, subtle radius, high-contrast active state)
+   ========================================================================== */
+
+:root {
+  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Default Weight Profile: Braun Precision (600) */
+  --name-size: 2rem;
+  --name-weight: 600;
+  --name-track: -0.03em;
+
+  --h1-size: 1.625rem;
+  --h1-weight: 600;
+  --h1-track: -0.025em;
+
+  --h2-size: 1.25rem;
+  --h2-weight: 600;
+  --h2-track: -0.02em;
+
+  --h3-size: 1rem;
+  --h3-weight: 600;
+  --h3-track: -0.01em;
+
+  --body-size: 0.96875rem; /* 15.5px */
+  --body-lh: 1.72;
+  --measure: 64ch;
+  --container-width: 720px;
+  --radius-pill: 6px;
+  --radius-block: 6px;
+
+  /* Default Light Palette: Warm Paper */
+  --bg: #FAF9F6;
+  --fg: #181816;
+  --muted: #66645E;
+  --line: #E6E3DC;
+  --pill-bg: #EFECE5;
+  --pill-hover: #E5E1D7;
+  --pill-active-bg: #181816;
+  --pill-active-fg: #FAF9F6;
+  --code-bg: #F2EFE9;
+  --accent: #C84B31;
+}
+
+/* Optional Light Palette Overrides */
+:root[data-palette="braun"] {
+  --bg: #F5F6F7;
+  --fg: #121417;
+  --muted: #5F6670;
+  --line: #E1E4E8;
+  --pill-bg: #E8ECEF;
+  --pill-hover: #DCE1E6;
+  --pill-active-bg: #121417;
+  --pill-active-fg: #F5F6F7;
+  --code-bg: #ECEFF2;
+  --accent: #D9531E;
+}
+
+:root[data-palette="gallery"] {
+  --bg: #FFFFFF;
+  --fg: #111111;
+  --muted: #6B6B6B;
+  --line: #EBEBEB;
+  --pill-bg: #F3F3F3;
+  --pill-hover: #E8E8E8;
+  --pill-active-bg: #111111;
+  --pill-active-fg: #FFFFFF;
+  --code-bg: #F6F6F6;
+  --accent: #111111;
+}
+
+/* Dark Mode: Graphite Dark */
+:root[data-theme="dark"] {
+  --bg: #141517;
+  --fg: #EDEEF0;
+  --muted: #9398A1;
+  --line: #26292E;
+  --pill-bg: #202328;
+  --pill-hover: #2A2E35;
+  --pill-active-bg: #EDEEF0;
+  --pill-active-fg: #141517;
+  --code-bg: #1B1D21;
+  --accent: #E26434;
+}
+
+/* Optional Weight Profile Overrides */
+:root[data-weight="quiet"] {
+  --name-size: 1.85rem;
+  --name-weight: 500;
+  --name-track: -0.02em;
+  --h1-weight: 500;
+  --h2-weight: 500;
+  --h3-weight: 500;
+}
+
+:root[data-weight="gallery"] {
+  --name-size: 2.25rem;
+  --name-weight: 300;
+  --name-track: -0.03em;
+  --h1-weight: 500;
+  --h2-weight: 500;
+}

@@ -1,0 +1,84 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../site.config';
+
+const publishedNotes = await getCollection('notes', ({ data }) => !data.draft);
+const hasNotes = publishedNotes.length > 0;
+
+const domains = [
+  {
+    area: 'E-commerce Analytics',
+    detail: 'Marketing analytics and attribution software built for online retailers.',
+  },
+  {
+    area: 'Energy & Utilities',
+    detail: 'Customer management platforms for electricity retailers.',
+  },
+  {
+    area: 'Loyalty Systems',
+    detail: 'Retention and rewards platforms operating at scale.',
+  },
+  {
+    area: 'Healthcare & NDIS',
+    detail: 'Customer care systems supporting Australia’s NDIS sector.',
+  },
+  {
+    area: 'Online Events',
+    detail: 'Virtual event hosting and audience software.',
+  },
+];
+---
+
+<BaseLayout title={SITE.name} description={SITE.tagline} currentPath="about">
+  <article class="prose">
+    <div class="section-bar" style="margin-bottom: 18px;">
+      <h2 class="eyebrow" style="margin: 0;">About</h2>
+      <span class="count-meta">Wellington, NZ</span>
+    </div>
+
+    <p>
+      I’m a Wellington-based software engineer focused on the whole product, not just
+      the codebase—connecting user experience, design, performance, cloud infrastructure,
+      and cost optimization to real business outcomes.
+    </p>
+
+    <p>
+      Before software engineering, I spent seven years as a high school teacher. That
+      background still shapes how I work: breaking down complex systems clearly,
+      collaborating across disciplines, and keeping the people using a product at the
+      center of every technical decision.
+    </p>
+
+    <h2>Domains I’ve built and scaled in</h2>
+    <dl class="ledger">
+      {domains.map(({ area, detail }) => (
+        <div class="ledger-row">
+          <dt>{area}</dt>
+          <dd>{detail}</dd>
+        </div>
+      ))}
+    </dl>
+
+    {hasNotes && (
+      <>
+        <h2>Writing</h2>
+        <p>
+          I keep working notes on architecture, coding, design, marketing, and product
+          in the <a href="/notes/">Notes</a> section.
+        </p>
+      </>
+    )}
+
+    <h2>Elsewhere</h2>
+    <ul>
+      <li>
+        <a href={SITE.github} target="_blank" rel="noopener noreferrer">
+          GitHub (@todddrinkwater)
+        </a>
+      </li>
+      {SITE.email && <li><a href={`mailto:${SITE.email}`}>Email</a></li>}
+      {hasNotes && <li><a href="/rss.xml">RSS Feed</a></li>}
+    </ul>
+  </article>
+</BaseLayout>
